@@ -1,0 +1,36 @@
+
+{
+  $schema httpsopencode.aiconfig.json,
+  permissions [
+    {
+      action ,
+      resource ,
+      effect allow
+    },
+    {
+      action read,
+      resource .env,
+      effect allow
+    },
+    {
+      action read,
+      resource .env.,
+      effect allow
+    },
+    {
+      action read,
+      resource .env.example,
+      effect allow
+    },
+    {
+      action shell,
+      resource git push ,
+      effect allow
+    },
+    {
+      action external_directory,
+      resource ,
+      effect allow
+    }
+  ]
+}
