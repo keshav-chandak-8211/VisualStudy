@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { db, type Chapter, type Page, computeStats } from "@/lib/db";
+import { AIAnalysis } from "@/components/ai-analysis";
 
 export default function ChapterReaderPage() {
   const params = useParams<{ id: string }>();
@@ -146,6 +147,15 @@ export default function ChapterReaderPage() {
           </p>
         )}
       </div>
+
+      <AIAnalysis
+        chapterId={chapter.id}
+        title={chapter.title}
+        pages={pages.map((p) => ({
+          pageNumber: p.pageNumber,
+          textContent: p.textContent,
+        }))}
+      />
 
       <div className="rounded-xl border border-slate-200 bg-white">
         <div className="border-b border-slate-200 px-5 py-4 flex items-center justify-between">
