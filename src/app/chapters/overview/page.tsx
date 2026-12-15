@@ -1,170 +1,88 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
-import { db, type Chapter, type Analysis, type Diagram, type Page } from "@/lib/db";
-import { computeChapterOverview } from "@/lib/db";
+import { db, type Chapter, type Analysis, type Diagram, type Page, computeChapterOverview } from "@/lib/db";
+
+type ChapterOverview = {
+  chapter: Chapter;
+  stats: ReturnType<typeof computeChapterOverview>;
+};
 
 export default function ChapterOverviewPage() {
-  const params = useParams<{ id: string }>();
-  const chapterId = params.id ?? "";
-
-  const [chapter, setChapter] = useState<Chapter | null>(null);
-  const [analyses, setAnalyses] = useState<Analysis[]>([]);
-  const [diagrams, setDiagrams] = useState<Diagram[]>([]);
-  const [pages, setPages] = useState<Page[]>([]);
-  const [overview, setOverview] = useState<{
-    topicCount: number;
-    definitionCount: number;
-    factCount: number;
-    diagramCount: number;
-    recalledTopics: string[];
-  } | null>(null);
+  const [items, setItems] = useState<ChapterOverview[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const overviewRef = useRef<{
-    topicCount: number;
-    definitionCount: number;
-    factCount: number;
-    diagramCount: number;
-    recalledTopics: string[];
-  } | null>(null);
 
   useEffect(() => {
-    // Fetch chapter data
-    db.chapters.get(chapterId).then((c) => {
-      if (c) {
-        setChapter(c);
-      }
-    });
+    let cancelled = false;
+    Promise.all([
+      db.chapters.orderBy("createdAt").reverse().toArray(),
+      db.analyses.toArray(),
+      db.diagrams.toArray(),
+      db.pages.toArray(),
+    ])
+      .then(([chapters, analyses, diagrams, pages]: [Chapter[], Analysis[], Diagram[], Page[]]) => {
+        if (cancelled) return;
+        const rows = chapters.map((chapter) => ({
+          chapter,
+          stats: computeChapterOverview(
+            chapter.id,
+            analyses.filter((analysis) => analysis.chapterId === chapter.id),
+            diagrams.filter((diagram) => diagram.chapterId === chapter.id),
+            pages.filter((page) => page.chapterId === chapter.id)
+          ),
+        }));
+        setItems(rows);
+      })
+      .catch((cause) => {
+        if (!cancelled) setError(cause instanceof Error ? cause.message : "Could not load chapter overview.");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => { cancelled = true; };
+  }, []);
 
-    // Fetch analyses for this chapter
-    db.analyses.where("chapterId").equals(chapterId).toArray().then((a) => {
-      setAnalyses(a);
-    });
-
-    // Fetch diagrams for this chapter
-    db.diagrams.where("chapterId").equals(chapterId).toArray().then((d) => {
-      setDiagrams(d);
-    });
-
-    // Fetch all pages for this chapter
-    db.pages.where("chapterId").equals(chapterId).toArray().then((p) => {
-      setPages(p);
-    });
-  }, [chapterId]);
-
-  // Compute overview outside effect to avoid setState-in-effect
-  useEffect(() => {
-    if (chapter && analyses.length > 0 && diagrams.length >= 0 && pages.length > 0) {
-      const result = computeChapterOverview(chapterId, analyses, diagrams, pages);
-      overviewRef.current = result;
-      setOverview(overviewRef.current);
-    }
-  }, [chapterId]);
-
-  if (loading) {
-    return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-6">
-        <p className="text-sm text-slate-600">Loading chapter overview…</p>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-sm text-red-700">
-        <p>Error loading chapter overview: {error}</p>
-      </div>
-    );
-  }
-
-  if (!chapter || !overview) {
-    return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-6">
-        <p className="text-sm text-slate-600">
-          No chapter overview available. Import a chapter and run AI analysis.
-        </p>
-      </div>
-    );
-  }
+  if (loading) return <p className="text-sm text-slate-600">Loading chapter overview…</p>;
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-slate-800 bg-slate-900 p-6">
-        <h2 className="text-lg font-semibold text-slate-100">
-          {chapter.title} — Overview
-        </h2>
-        <p className="text-sm text-slate-400">
-          {chapter.subject || ""} · {chapter.totalPages} pages
-        </p>
-      </div>
-
-      {/* Statistics cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div>
-          <p className="text-xs font-medium uppercase tracking-wider text-slate-500 mb-1">
-            Topics
-          </p>
-          <p className="text-3xl font-semibold text-emerald-400">{overview.topicCount}</p>
-        </div>
-        <div>
-          <p className="text-xs font-medium uppercase tracking-wider text-slate-500 mb-1">
-            Definitions
-          </p>
-          <p className="text-3xl font-semibold text-emerald-400">{overview.definitionCount}</p>
-        </div>
-        <div>
-          <p className="text-xs font-medium uppercase tracking-wider text-slate-500 mb-1">
-            Facts
-          </p>
-          <p className="text-3xl font-semibold text-emerald-400">{overview.factCount}</p>
-        </div>
-        <div>
-          <p className="text-xs font-medium uppercase tracking-wider text-slate-500 mb-1">
-            Diagrams
-          </p>
-          <p className="text-3xl font-semibold text-emerald-400">{overview.diagramCount}</p>
-        </div>
-      </div>
-
-      {/* Recall progress section */}
-      {overview.recalledTopics.length > 0 && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-6">
-          <h3 className="text-sm font-medium text-emerald-800 mb-3">
-            Recently Practised Topics
-          </h3>
-          <ul className="space-y-2 text-sm text-slate-300">
-            {overview.recalledTopics.map((topic) => (
-              <li key={topic} className="leading-relaxed">
-                <span className="font-medium">{topic}</span>
-                <span className="text-[10px] text-slate-500">· needs revision</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+      <header>
+        <p className="text-sm font-medium text-emerald-700">Overview</p>
+        <h1 className="mt-2 font-serif text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">Your learning dashboard</h1>
+        <p className="mt-3 max-w-2xl text-sm text-slate-700">A summary of imported chapters, extracted facts and saved diagrams.</p>
+      </header>
+      {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</p>}
+      {!error && items.length === 0 && (
+        <section className="rounded-2xl border border-slate-200 bg-white p-6">
+          <p className="font-semibold text-slate-900">No chapters imported yet</p>
+          <p className="mt-2 text-sm text-slate-600">Import a textbook PDF to see its learning statistics here.</p>
+          <Link href="/chapters" className="mt-4 inline-flex rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white">Import a chapter</Link>
+        </section>
       )}
-
-      {/* Actions */}
-      <div className="pt-4 border-t border-slate-700">
-        <div className="flex gap-2">
-          <Link
-            href="/chapters"
-            className="flex-1 rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-slate-700">
-            Back to chapters
-          </Link>
-          {chapter?.diagramCount && (
-            <Link
-              href={`/chapters/${chapter.id}/diagram`}
-              className="flex-1 rounded-xl border border-emerald-600 bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-400 hover:bg-emerald-100">
-              Open diagram editor
-            </Link>
-          )}
-        </div>
-        <p className="mt-2 text-xs text-slate-500">
-          All data stored locally in browser IndexedDB. Nothing is uploaded.
-        </p>
+      <div className="grid gap-4 md:grid-cols-2">
+        {items.map(({ chapter, stats }) => (
+          <article key={chapter.id} className="rounded-2xl border border-slate-200 bg-white p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="font-semibold text-slate-900">{chapter.title}</h2>
+                <p className="mt-1 text-xs text-slate-500">{chapter.subject} · {chapter.totalPages} pages</p>
+              </div>
+              <span className="rounded-full bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-800">{chapter.status}</span>
+            </div>
+            <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
+              <div><p className="text-xs text-slate-500">Topics</p><p className="text-2xl font-semibold text-slate-900">{stats.topicCount}</p></div>
+              <div><p className="text-xs text-slate-500">Definitions</p><p className="text-2xl font-semibold text-slate-900">{stats.definitionCount}</p></div>
+              <div><p className="text-xs text-slate-500">Facts</p><p className="text-2xl font-semibold text-slate-900">{stats.factCount}</p></div>
+              <div><p className="text-xs text-slate-500">Diagrams</p><p className="text-2xl font-semibold text-slate-900">{stats.diagramCount}</p></div>
+            </div>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <Link href={`/chapters/${chapter.id}`} className="text-sm font-semibold text-emerald-700 underline">Open chapter</Link>
+              {stats.diagramCount > 0 && <Link href={`/chapters/${chapter.id}/diagram`} className="text-sm font-semibold text-emerald-700 underline">Open diagram</Link>}
+            </div>
+          </article>
+        ))}
       </div>
     </div>
   );
