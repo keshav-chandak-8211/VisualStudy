@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type DragEvent } from "react";
 import { db, type Chapter, blankStats } from "@/lib/db";
 import { extractPdfPages } from "@/lib/pdf";
 import { PrimaryButton } from "@/components/primary-button";
@@ -17,13 +17,17 @@ export function UploadDropzone({ onChapterCreated }: UploadDropzoneProps) {
   const [stats, setStats] = useState(blankStats());
   const [error, setError] = useState<string | null>(null);
 
-  const handleDrop = async (e: DragEvent) => {
+  const handleDrop = async (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     const files = Array.from(e.dataTransfer.files).filter(
       (f) => f.type === "application/pdf"
     );
     if (files.length === 0) return;
     await processFile(files[0]);
+  };
+
+  const handleDragOver = (e: DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
   };
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -72,10 +76,6 @@ export function UploadDropzone({ onChapterCreated }: UploadDropzoneProps) {
     }
   };
 
-  const handleDragOver = (e: DragEvent) => {
-    e.preventDefault();
-  };
-
   const reset = () => {
     setStatus("idle");
     setProgress(0);
@@ -84,7 +84,13 @@ export function UploadDropzone({ onChapterCreated }: UploadDropzoneProps) {
   };
 
   return (
-    <div className="rounded-2xl border-2 border-dashed border-slate-300 bg-white p-8 sm:p-12 text-center hover:border-emerald-400/50 transition-colors">
+    <div
+      className="rounded-2xl border-2 border-dashed border-slate-300 bg-white p-8 sm:p-12 text-center hover:border-emerald-400/50 transition-colors"
+      onDrop={handleDrop}
+      onDragOver={handleDragOver}
+      onDragEnter={(e) => e.preventDefault()}
+      onDragLeave={(e) => e.preventDefault()}
+    >
       {status === "idle" && (
         <>
           <div

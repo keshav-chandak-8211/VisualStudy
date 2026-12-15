@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { db, type Chapter } from "@/lib/db";
 import { UploadDropzone } from "@/components/upload-dropzone";
 

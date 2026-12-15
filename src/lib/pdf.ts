@@ -1,4 +1,3 @@
-import type { Page } from "@/lib/db";
 import { computeStats } from "@/lib/db";
 
 /**
@@ -11,18 +10,13 @@ import { computeStats } from "@/lib/db";
  * worker script so no user data is transmitted anywhere.
  */
 
-const PDF_VERSION = "6.5.438";
-
-let pdfjsLib: typeof import("pdfjs-dist/legacy/build/pdf.js") | null = null;
+let pdfjsLib: typeof import("pdfjs-dist/legacy/build/pdf.mjs") | null = null;
 
 async function loadPdfjs() {
   if (pdfjsLib) return pdfjsLib;
-  const mod = await import("pdfjs-dist/legacy/build/pdf.js");
-  pdfjsLib = mod as typeof import("pdfjs-dist/legacy/build/pdf.js");
+  const mod = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  pdfjsLib = mod as typeof import("pdfjs-dist/legacy/build/pdf.mjs");
 
-  // Configure the pdf.js worker so text extraction runs off the main thread.
-  // The worker is served from the app origin (public folder copy bundled by
-  // Next.js). Keep user documents local: only the worker library is fetched.
   // Serve the pdf.js worker from the app origin so uploaded PDF bytes never
   // leave the client. Only the worker library itself is fetched.
   pdfjsLib.GlobalWorkerOptions.workerSrc = "/pdf.worker.mjs";
@@ -56,7 +50,8 @@ export interface ExtractionResult {
 export async function extractPdfPages(file: File): Promise<ExtractionResult> {
   const lib = await loadPdfjs();
   const arrayBuffer = await file.arrayBuffer();
-  const pdf = await lib.getDocument({ data: arrayBuffer }).promise;
+  const loadingTask = await lib.getDocument({ data: arrayBuffer });
+  const pdf = await loadingTask.promise;
   const totalPages = pdf.numPages;
 
   const pages: ExtractedPage[] = [];
@@ -95,7 +90,7 @@ export async function extractPdfPages(file: File): Promise<ExtractionResult> {
     (page as unknown as { cleanup?: () => void }).cleanup?.();
   }
 
-  pdf.destroy?.();
+  loadingTask.destroy?.();
 
   const stats = computeStats(
     pages.map((p) => ({
@@ -121,19 +116,18 @@ export async function renderPageToCanvas(
 ): Promise<void> {
   const lib = await loadPdfjs();
   const arrayBuffer = await file.arrayBuffer();
-  const pdf = await lib.getDocument({ data: arrayBuffer }).promise;
+  const loadingTask = await lib.getDocument({ data: arrayBuffer });
+  const pdf = await loadingTask.promise;
   try {
     const page = await pdf.getPage(pageNumber);
     const viewport = page.getViewport({ scale });
     canvas.width = viewport.width;
     canvas.height = viewport.height;
-    const renderCtx = canvas.getContext("2d");
-    if (!renderCtx) throw new Error("Canvas 2D context not available");
-    await page.render({
-      canvasContext: renderCtx,
-      viewport,
-    }).promise;
+
+    // `canvas` is required by pdf.js RenderParameters; canvasContext is only
+    // for backwards compatibility and requires canvas: null.
+    await page.render({ canvas, viewport }).promise;
   } finally {
-    pdf.destroy?.();
+    loadingTask.destroy?.();
   }
 }
