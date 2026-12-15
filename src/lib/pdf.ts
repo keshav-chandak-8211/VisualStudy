@@ -95,8 +95,8 @@ export async function extractPdfPages(file: File): Promise<ExtractionResult> {
   const stats = computeStats(
     pages.map((p) => ({
       ...p,
+      id: crypto.randomUUID(),
       chapterId: "",
-      id: 0,
       createdAt: new Date(),
     }))
   );

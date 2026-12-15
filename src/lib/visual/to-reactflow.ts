@@ -36,15 +36,16 @@ export interface ReactFlowEdge {
 }
 
 function shapeStyle(shape: string, size: string, color: string) {
+  // Node dimensions calculated to comfortably fit labels with room to spare.
   const base = {
-    width: size === "large" ? 180 : size === "medium" ? 140 : 100,
-    height: size === "large" ? 70 : size === "medium" ? 55 : 40,
+    width: size === "large" ? 200 : size === "medium" ? 150 : 120,
+    height: size === "large" ? 80 : size === "medium" ? 60 : 50,
     borderRadius: 10,
     border: `2px solid ${color}`,
     background: "rgba(255,255,255,0.9)",
     color: color,
     fontWeight: "600",
-    fontSize: size === "large" ? 15 : size === "medium" ? 13 : 11,
+    fontSize: size === "large" ? 16 : size === "medium" ? 14 : 13,
     textAlign: "center" as const,
     display: "flex" as const,
     alignItems: "center" as const,
@@ -62,15 +63,19 @@ export function toReactFlow(layout: LayoutResult): {
   edges: ReactFlowEdge[];
 } {
   const nodes: ReactFlowNode[] = layout.nodes.map((node) => {
-    const { w, h } = (() => {
-      const fontSize =
-        node.size === "large" ? 18 : node.size === "medium" ? 15 : 12;
-      const chars = node.label.length;
-      return {
-        w: Math.max(60, chars * (fontSize * 0.55) + 24),
-        h: fontSize + 16,
-      };
-    })();
+    const style = shapeStyle(node.shape, node.size, node.color);
+    const maxWidth = (style as { width: number }).width;
+    const maxHeight = (style as { height: number }).height;
+
+    const fontSize =
+      node.size === "large" ? 18 : node.size === "medium" ? 15 : 12;
+    const chars = node.label.length;
+    const calculatedWidth = Math.max(60, chars * (fontSize * 0.55) + 24);
+    const calculatedHeight = fontSize + 16;
+
+    const w = Math.min(maxWidth, Math.max(60, calculatedWidth));
+    const h = Math.min(maxHeight, Math.max(20, calculatedHeight));
+
     return {
       id: node.id,
       position: { x: node.x - w / 2, y: node.y - h / 2 },

@@ -18,8 +18,8 @@ import type {
   LaidOutNode,
 } from "@/lib/visual/types";
 
-const NODE_PADDING = 120;
-const LEVEL_HEIGHT = 140;
+const NODE_PADDING = 80;
+const LEVEL_HEIGHT = 100;
 
 function measureText(label: string, fontSize: number): { w: number; h: number } {
   // Rough estimate so nodes are sized to their terminology.
@@ -47,10 +47,11 @@ function placeRadial(
     central.y = centre.y;
   }
 
+  const effectiveRadius = radius || (others.length * 30 + 100);
   const angleStep = others.length ? (2 * Math.PI) / others.length : 0;
   others.forEach((node, i) => {
     const angle = i * angleStep - Math.PI / 2;
-    const offsetRadius = radius + (node.size === "large" ? 60 : 0);
+    const offsetRadius = effectiveRadius + (node.size === "large" ? 60 : 0);
     node.x = centre.x + Math.cos(angle) * offsetRadius;
     node.y = centre.y + Math.sin(angle) * offsetRadius;
   });

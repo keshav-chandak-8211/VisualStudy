@@ -79,17 +79,28 @@ function selectStructure(
   for (const f of facts) counts[f.type] = (counts[f.type] ?? 0) + 1;
 
   const total = facts.length;
+  if (total === 0) return "relationship-map";
+
   const relationshipShare = (counts.relationship ?? 0) / total;
   const conceptShare = (counts.concept ?? 0) / total;
   const definitionShare = (counts.definition ?? 0) / total;
+  const terminologyShare = (counts.terminology ?? 0) / total;
+  const exampleShare = (counts.example ?? 0) / total;
+  const factShare = (counts.fact ?? 0) / total;
 
-  if (relationshipShare > 0.35 && conceptShare > 0.2) return "concept-map";
+  // Very dense relationships → concept map
+  if (relationshipShare > 0.4 && conceptShare > 0.2) return "concept-map";
+  // Some relationships + concepts → relationship map
   if (counts.relationship > 0 && counts.concept > 0) return "relationship-map";
-  if (counts.example > counts.fact && definitionShare > 0.25)
-    return "illustration";
-  if (counts.definition > counts.fact && counts.concept > 0)
-    return "hierarchy";
-  if (relationshipShare > 0.3) return "process";
+  // Many examples relative to facts + good definition presence → illustration
+  if (counts.example > counts.fact && definitionShare > 0.2) return "illustration";
+  // Definitions dominate + conceptual structure → hierarchy
+  if (counts.definition > counts.fact && conceptShare > 0) return "hierarchy";
+  // Strong relationship thread → process
+  if (relationshipShare > 0.3 && exampleShare < 0.2) return "process";
+  // Mostly terminology/facts → relationship map
+  if (terminologyShare > 0.5 || factShare > 0.5) return "relationship-map";
+  // Default fallback
   return "relationship-map";
 }
 

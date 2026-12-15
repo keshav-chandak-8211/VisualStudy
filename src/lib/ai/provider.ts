@@ -28,3 +28,5 @@ export interface AIProvider {
   readonly isMock: boolean;
   analyze(request: AIAnalysisRequest): Promise<AIAnalysisResult>;
 }
+
+export type AIModelId = "nvidia/nemotron-3.5-lightning-30b-a3b" | string;

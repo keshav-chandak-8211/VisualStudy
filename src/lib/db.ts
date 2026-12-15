@@ -13,10 +13,15 @@ export interface Chapter {
   errorMessage?: string;
   createdAt: Date;
   updatedAt: Date;
+  // Statistics populated by AI analysis and diagram operations
+  topicCount?: number;
+  definitionCount?: number;
+  factCount?: number;
+  diagramCount?: number;
 }
 
 export interface Page {
-  id: number;
+  id: string;
   chapterId: string;
   pageNumber: number;
   textContent: string;
@@ -101,7 +106,7 @@ export interface Diagram {
 
 export class VisualStudyDB extends Dexie {
   chapters!: Table<Chapter, string>;
-  pages!: Table<Page, number>;
+  pages!: Table<Page, string>;
   analyses!: Table<Analysis, string>;
   diagrams!: Table<Diagram, string>;
 
@@ -109,22 +114,27 @@ export class VisualStudyDB extends Dexie {
     super("VisualStudyDB");
     this.version(1).stores({
       chapters: "id, title, subject, status, createdAt, updatedAt",
-      pages: "++id, chapterId, pageNumber",
+      pages: "id, chapterId, pageNumber",
     });
     // Version 2 adds AI analysis results, preserving original extracted text
     // separately from AI-generated analysis. Migration runs automatically for
     // existing databases; new databases are created at version 2.
     this.version(2).stores({
       chapters: "id, title, subject, status, createdAt, updatedAt",
-      pages: "++id, chapterId, pageNumber",
+      pages: "id, chapterId, pageNumber",
       analyses: "id, chapterId, provider, status, createdAt",
     });
     // Version 3 adds autosaved diagrams (user-edited and original AI-generated).
     this.version(3).stores({
       chapters: "id, title, subject, status, createdAt, updatedAt",
-      pages: "++id, chapterId, pageNumber",
+      pages: "id, chapterId, pageNumber",
       analyses: "id, chapterId, provider, status, createdAt",
       diagrams: "id, chapterId, isOriginal, updatedAt",
+    });
+    // Version 4 adds per-chapter statistics and forgotten concepts tracking.
+    this.version(4).stores({
+      chapters: "id, title, subject, status, createdAt, updatedAt, topicCount, definitionCount, factCount, diagramCount",
+      forgottenConcepts: "id, chapterId, topic, expectedAnswer, sourceRef, timesPractised, lastPractised, timesFailed, lastFailed",
     });
   }
 }
@@ -195,6 +205,47 @@ export function computeStats(pages: Page[]): ExtractionStats {
     errorPages: pages.filter((p) => !p.textExtracted && !p.isScanned).length,
     totalWords,
   };
+}
+
+/** Compute per-chapter overview statistics from stored analyses and diagrams. */
+export function computeChapterOverview(
+  chapterId: string,
+  analyses: Analysis[],
+  diagrams: Diagram[],
+  allPages: Page[]
+): {
+  topicCount: number;
+  definitionCount: number;
+  factCount: number;
+  diagramCount: number;
+  recalledTopics: string[];
+} {
+  // Count facts by type from analyses
+  let topicCount = 0;
+  let definitionCount = 0;
+  let factCount = 0;
+
+  for (const analysis of analyses) {
+    for (const fact of analysis.facts) {
+      factCount += 1;
+      if (fact.type === "definition") {
+        definitionCount += 1;
+      }
+      if (fact.type === "concept" || fact.type === "terminology") {
+        topicCount += 1;
+      }
+    }
+  }
+
+  // Count diagrams
+  const diagramCount = diagrams.filter((d) => d.chapterId === chapterId).length;
+
+  // Recall topics from progress (forgotten concepts)
+  // We'll return an empty array; the forgotten concepts table
+  // will be populated by M7/M9 integration.
+  const recalledTopics: string[] = [];
+
+  return { topicCount, definitionCount, factCount, diagramCount, recalledTopics };
 }
 
 export async function saveAnalysis(input: {

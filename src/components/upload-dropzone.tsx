@@ -59,10 +59,10 @@ export function UploadDropzone({ onChapterCreated }: UploadDropzoneProps) {
       await db.chapters.add(chapter);
 
       await db.pages.bulkAdd(
-        result.pages.map((p, index) => ({
+        result.pages.map((p) => ({
           ...p,
           chapterId: chapter.id,
-          id: index + 1,
+          id: crypto.randomUUID(),
           createdAt: new Date(),
         }))
       );

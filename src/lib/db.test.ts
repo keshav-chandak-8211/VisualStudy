@@ -17,7 +17,7 @@ describe("blankStats", () => {
 
 describe("computeStats", () => {
   const page = (overrides: Partial<Page> = {}): Page => ({
-    id: 0,
+    id: "00000000-0000-0000-0000-000000000000",
     chapterId: "c1",
     pageNumber: 1,
     textContent: "some text",

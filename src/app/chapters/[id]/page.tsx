@@ -58,7 +58,7 @@ export default function ChapterReaderPage() {
   };
 
   const stats = computeStats(
-    pages.map((p) => ({ ...p, chapterId: chapter?.id ?? "", id: 0, createdAt: new Date() }))
+    pages.map((p) => ({ ...p, chapterId: chapter?.id ?? "", id: crypto.randomUUID(), createdAt: new Date() }))
   );
 
   if (loading) {
