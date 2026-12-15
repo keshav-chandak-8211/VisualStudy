@@ -1,20 +1,24 @@
-import { describe, it, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { EmptyState } from "@/components/empty-state";
 
+const push = vi.fn();
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push }),
+}));
+
 describe("EmptyState", () => {
-  it("renders the empty-state heading", () => {
+  beforeEach(() => push.mockClear());
+
+  it("explains how to start when there are no chapters", () => {
     render(<EmptyState />);
-    expect(
-      screen.getByRole("heading", {
-        name: /import your first chapter to start building visual recall/i,
-      })
-    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /import your first chapter/i })).toBeInTheDocument();
   });
 
-  it("renders a disabled Import Chapter button", () => {
+  it("opens the chapter library from its action button", () => {
     render(<EmptyState />);
-    const button = screen.getByRole("button", { name: /import chapter/i });
-    expect(button).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: /open chapter library/i }));
+    expect(push).toHaveBeenCalledWith("/chapters");
   });
 });
