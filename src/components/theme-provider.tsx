@@ -13,20 +13,23 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>("dark");
-  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const saved = window.localStorage.getItem("visualstudy-theme");
-    if (saved === "light" || saved === "dark") setTheme(saved);
-    setReady(true);
+    if (saved === "light" || saved === "dark") {
+      // This effect hydrates React state from the browser's persisted preference.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setTheme(saved);
+      document.documentElement.classList.toggle("dark", saved === "dark");
+      document.documentElement.dataset.theme = saved;
+    }
   }, []);
 
   useEffect(() => {
-    if (!ready) return;
     document.documentElement.classList.toggle("dark", theme === "dark");
     document.documentElement.dataset.theme = theme;
     window.localStorage.setItem("visualstudy-theme", theme);
-  }, [theme, ready]);
+  }, [theme]);
 
   return (
     <ThemeContext.Provider value={{ theme, setTheme }}>
