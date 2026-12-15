@@ -213,6 +213,7 @@ export function computeChapterOverview(
   diagramCount: number;
   recalledTopics: string[];
 } {
+  void allPages;
   let topicCount = 0;
   let definitionCount = 0;
   let factCount = 0;
