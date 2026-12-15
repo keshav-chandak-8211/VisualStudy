@@ -142,9 +142,9 @@ export function Sidebar() {
 
         <div className="px-5 pb-6">
           <div className="rounded-xl border border-slate-800 bg-slate-800/50 p-4">
-            <p className="text-xs font-medium uppercase tracking-wide text-slate-400">Milestone 1</p>
+            <p className="text-xs font-medium uppercase tracking-wide text-slate-400">VisualStudy</p>
             <p className="mt-1 text-sm leading-relaxed text-slate-300">
-              Foundation only. Importing and visual generation arrive in later milestones.
+              Import PDFs, analyze with AI, and generate diagrams locally.
             </p>
           </div>
         </div>

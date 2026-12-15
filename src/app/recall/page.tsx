@@ -12,11 +12,14 @@ export default function RecallPage() {
         </p>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-6">
-        <p className="text-sm font-semibold text-slate-900">Not available in Milestone 1</p>
-        <p className="mt-2 text-sm leading-relaxed text-slate-600">
-          Recall workflows and spaced practice are planned for later milestones.
+      <div className="rounded-2xl border border-slate-600 bg-slate-950 p-6">
+        <p className="text-sm font-medium text-slate-200 mb-2">Status</p>
+        <p className="text-sm text-slate-400">
+          Recall practice is available for chapters you&apos;ve imported and analyzed. Select a chapter below to begin practicing.
         </p>
+        <div className="mt-4">
+          <p className="text-xs text-slate-500">Import a chapter PDF using the Visual page to get started.</p>
+        </div>
       </div>
     </div>
   );
