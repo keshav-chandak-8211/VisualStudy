@@ -11,7 +11,6 @@ import {
   Edge,
   Node,
   NodeChange,
-  EdgeChange,
   Connection,
   NodeTypes,
 } from "reactflow";
@@ -22,6 +21,8 @@ import {
   type Diagram,
   type DiagramNodeData,
   type DiagramEdgeData,
+  type AIFact,
+  type AIFactType,
 } from "@/lib/db";
 import { encodeFacts } from "@/lib/visual/encoding";
 import { layout } from "@/lib/visual/layout";
@@ -199,13 +200,14 @@ export default function DiagramEditor({ chapterId }: DiagramEditorProps) {
   );
 
   const onEdgesChange = useCallback(
-    (changes: EdgeChange[]) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (changes: any[]) => {
       setEdges((ed) =>
         changes.reduce((acc, change) => {
           if (change.type !== "label") return acc;
-          const edge = acc.find((e) => e.id === change.id);
+          const edge = acc.find((e: Edge) => e.id === change.id);
           if (!edge) return acc;
-          return acc.map((e) =>
+          return acc.map((e: Edge) =>
             e.id === change.id ? { ...e, label: change.label as string } : e
           );
         }, ed)
@@ -312,12 +314,13 @@ export default function DiagramEditor({ chapterId }: DiagramEditorProps) {
   }, [selectedNodeId]);
 
   const addMissingFact = useCallback(
-    (fact: DiagramNodeData) => {
+    (fact: Partial<AIFact>) => {
+      const text = fact.text ?? "";
       if (
         nodes.some(
           (n) =>
             n.data.label.trim().toLowerCase() ===
-            fact.label.trim().toLowerCase()
+            text.trim().toLowerCase()
         )
       )
         return;
@@ -330,18 +333,19 @@ export default function DiagramEditor({ chapterId }: DiagramEditorProps) {
         concept: "#1d4ed8",
         relationship: "#dc2626",
       };
-      const color = colorMap[fact.type] ?? "#64748b";
+      const type = fact.type ?? "fact";
+      const color = colorMap[type] ?? "#64748b";
       const newNode: Node = {
         id: newId,
         position: { x: 400, y: 300 },
         data: {
-          label: fact.label,
-          type: fact.type,
-          shape: fact.type === "definition" ? "rect" : "circle",
+          label: text,
+          type,
+          shape: type === "definition" ? "rect" : "circle",
           size: "small",
           color,
-          sourcePage: fact.sourcePage,
-          sourceSection: fact.sourceSection,
+          sourcePage: fact.pageNumber ?? 0,
+          sourceSection: fact.sectionReference,
           sourceText: fact.sourceText,
         },
         style: styleForNode("small", color),
@@ -550,7 +554,7 @@ export default function DiagramEditor({ chapterId }: DiagramEditorProps) {
           facts={facts.map((f) => ({
             id: f.id,
             text: f.label,
-            type: f.type,
+            type: f.type as AIFactType,
             pageNumber: f.sourcePage,
             sectionReference: f.sourceSection,
             sourceText: f.sourceText,
