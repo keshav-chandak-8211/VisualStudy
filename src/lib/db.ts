@@ -205,7 +205,7 @@ export function computeChapterOverview(
   chapterId: string,
   analyses: Analysis[],
   diagrams: Diagram[],
-  _allPages: Page[]
+  allPages: Page[]
 ): {
   topicCount: number;
   definitionCount: number;
