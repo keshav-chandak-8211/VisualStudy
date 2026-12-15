@@ -13,7 +13,6 @@ export interface Chapter {
   errorMessage?: string;
   createdAt: Date;
   updatedAt: Date;
-  // Statistics populated by AI analysis and diagram operations
   topicCount?: number;
   definitionCount?: number;
   factCount?: number;
@@ -41,14 +40,7 @@ export interface ExtractionStats {
 }
 
 export type AIProviderKind = "mock" | "real";
-
-export type AIFactType =
-  | "definition"
-  | "terminology"
-  | "fact"
-  | "example"
-  | "concept"
-  | "relationship";
+export type AIFactType = "definition" | "terminology" | "fact" | "example" | "concept" | "relationship";
 
 export interface AIFact {
   id: string;
@@ -104,11 +96,23 @@ export interface Diagram {
   updatedAt: Date;
 }
 
+export interface RecallAttempt {
+  id: string;
+  chapterId: string;
+  factId: string;
+  factText: string;
+  factType: AIFactType;
+  pageNumber: number;
+  correct: boolean;
+  attemptedAt: Date;
+}
+
 export class VisualStudyDB extends Dexie {
   chapters!: Table<Chapter, string>;
   pages!: Table<Page, string>;
   analyses!: Table<Analysis, string>;
   diagrams!: Table<Diagram, string>;
+  recallAttempts!: Table<RecallAttempt, string>;
 
   constructor() {
     super("VisualStudyDB");
@@ -116,25 +120,31 @@ export class VisualStudyDB extends Dexie {
       chapters: "id, title, subject, status, createdAt, updatedAt",
       pages: "id, chapterId, pageNumber",
     });
-    // Version 2 adds AI analysis results, preserving original extracted text
-    // separately from AI-generated analysis. Migration runs automatically for
-    // existing databases; new databases are created at version 2.
     this.version(2).stores({
       chapters: "id, title, subject, status, createdAt, updatedAt",
       pages: "id, chapterId, pageNumber",
       analyses: "id, chapterId, provider, status, createdAt",
     });
-    // Version 3 adds autosaved diagrams (user-edited and original AI-generated).
     this.version(3).stores({
       chapters: "id, title, subject, status, createdAt, updatedAt",
       pages: "id, chapterId, pageNumber",
       analyses: "id, chapterId, provider, status, createdAt",
       diagrams: "id, chapterId, isOriginal, updatedAt",
     });
-    // Version 4 adds per-chapter statistics and forgotten concepts tracking.
     this.version(4).stores({
       chapters: "id, title, subject, status, createdAt, updatedAt, topicCount, definitionCount, factCount, diagramCount",
+      pages: "id, chapterId, pageNumber",
+      analyses: "id, chapterId, provider, status, createdAt",
+      diagrams: "id, chapterId, isOriginal, updatedAt",
       forgottenConcepts: "id, chapterId, topic, expectedAnswer, sourceRef, timesPractised, lastPractised, timesFailed, lastFailed",
+    });
+    this.version(5).stores({
+      chapters: "id, title, subject, status, createdAt, updatedAt, topicCount, definitionCount, factCount, diagramCount",
+      pages: "id, chapterId, pageNumber",
+      analyses: "id, chapterId, provider, status, createdAt",
+      diagrams: "id, chapterId, isOriginal, updatedAt",
+      forgottenConcepts: "id, chapterId, topic, expectedAnswer, sourceRef, timesPractised, lastPractised, timesFailed, lastFailed",
+      recallAttempts: "id, chapterId, factId, factType, correct, attemptedAt",
     });
   }
 }
@@ -161,43 +171,27 @@ export function blankDiagram(input: {
 }
 
 export async function saveDiagram(diagram: Diagram): Promise<Diagram> {
-  const now = new Date();
-  const stored = {
-    ...diagram,
-    updatedAt: now,
-  };
+  const stored = { ...diagram, updatedAt: new Date() };
   await db.diagrams.put(stored);
   return stored;
 }
 
-export async function getDiagramsForChapter(
-  chapterId: string
-): Promise<Diagram[]> {
+export async function getDiagramsForChapter(chapterId: string): Promise<Diagram[]> {
   return db.diagrams.where("chapterId").equals(chapterId).toArray();
 }
 
 export async function getDiagram(id: string): Promise<Diagram | null> {
-  const existing = await db.diagrams.get(id);
-  return existing ?? null;
+  return (await db.diagrams.get(id)) ?? null;
 }
 
 export const db = new VisualStudyDB();
 
 export function blankStats(): ExtractionStats {
-  return {
-    totalPages: 0,
-    extractedPages: 0,
-    scannedPages: 0,
-    errorPages: 0,
-    totalWords: 0,
-  };
+  return { totalPages: 0, extractedPages: 0, scannedPages: 0, errorPages: 0, totalWords: 0 };
 }
 
 export function computeStats(pages: Page[]): ExtractionStats {
-  const totalWords = pages.reduce(
-    (sum, p) => sum + (p.textExtracted ? p.wordCount : 0),
-    0
-  );
+  const totalWords = pages.reduce((sum, p) => sum + (p.textExtracted ? p.wordCount : 0), 0);
   return {
     totalPages: pages.length,
     extractedPages: pages.filter((p) => p.textExtracted && !p.isScanned).length,
@@ -207,12 +201,11 @@ export function computeStats(pages: Page[]): ExtractionStats {
   };
 }
 
-/** Compute per-chapter overview statistics from stored analyses and diagrams. */
 export function computeChapterOverview(
   chapterId: string,
   analyses: Analysis[],
   diagrams: Diagram[],
-  allPages: Page[]
+  _allPages: Page[]
 ): {
   topicCount: number;
   definitionCount: number;
@@ -220,32 +213,18 @@ export function computeChapterOverview(
   diagramCount: number;
   recalledTopics: string[];
 } {
-  // Count facts by type from analyses
   let topicCount = 0;
   let definitionCount = 0;
   let factCount = 0;
-
   for (const analysis of analyses) {
     for (const fact of analysis.facts) {
       factCount += 1;
-      if (fact.type === "definition") {
-        definitionCount += 1;
-      }
-      if (fact.type === "concept" || fact.type === "terminology") {
-        topicCount += 1;
-      }
+      if (fact.type === "definition") definitionCount += 1;
+      if (fact.type === "concept" || fact.type === "terminology") topicCount += 1;
     }
   }
-
-  // Count diagrams
   const diagramCount = diagrams.filter((d) => d.chapterId === chapterId).length;
-
-  // Recall topics from progress (forgotten concepts)
-  // We'll return an empty array; the forgotten concepts table
-  // will be populated by M7/M9 integration.
-  const recalledTopics: string[] = [];
-
-  return { topicCount, definitionCount, factCount, diagramCount, recalledTopics };
+  return { topicCount, definitionCount, factCount, diagramCount, recalledTopics: [] };
 }
 
 export async function saveAnalysis(input: {
@@ -269,9 +248,5 @@ export async function saveAnalysis(input: {
 }
 
 export async function getAnalysis(chapterId: string): Promise<Analysis | null> {
-  const existing = await db.analyses
-    .where("chapterId")
-    .equals(chapterId)
-    .first();
-  return existing ?? null;
+  return (await db.analyses.where("chapterId").equals(chapterId).first()) ?? null;
 }
