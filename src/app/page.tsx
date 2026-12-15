@@ -1,10 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
 import { db, type Chapter } from "@/lib/db";
-import { ChapterList, type ChapterListItem } from "@/components/chapter-list";
-import { PrimaryButton } from "@/components/primary-button";
 import Link from "next/link";
 
 export default function HomePage() {
