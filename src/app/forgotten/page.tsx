@@ -29,7 +29,7 @@ export default function ForgottenConceptsPage() {
           grouped.set(attempt.factId, list);
         }
         const result: ForgottenItem[] = [];
-        for (const [factId, records] of grouped) {
+        for (const records of grouped.values()) {
           const latest = records.sort((a, b) => b.attemptedAt.getTime() - a.attemptedAt.getTime())[0];
           const chapter = chapterById.get(latest.chapterId);
           if (chapter) result.push({ chapter, attempt: latest, failures: records.length });
