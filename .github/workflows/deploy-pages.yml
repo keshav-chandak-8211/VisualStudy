@@ -24,11 +24,13 @@ jobs:
         run: npm run build
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
+          name: nextjs
           path: .next
 
       - name: Deploy to GitHub Pages
         uses: actions/deploy-pages@v4
         with:
-          page-name: visualstudy
+          token: ${{ secrets.GITHUB_TOKEN }}
+          artifact_name: nextjs
