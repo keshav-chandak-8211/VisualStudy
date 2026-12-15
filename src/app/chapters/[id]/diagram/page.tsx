@@ -497,7 +497,7 @@ export default function DiagramEditor({ chapterId, onRecallComplete }: DiagramEd
       chapterId: id,
       factId: originalFact.id,
       factText: originalFact.label,
-      factType: originalFact.type,
+      factType: originalFact.type as AIFactType,
       pageNumber: originalFact.sourcePage,
       correct,
       attemptedAt: new Date(),
