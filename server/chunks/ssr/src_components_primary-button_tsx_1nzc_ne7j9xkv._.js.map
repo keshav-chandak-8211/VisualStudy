@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 0, "column": 38}, "map": {"version":3,"sources":["../../../../src/components/primary-button.tsx"],"sourcesContent":["import type { ButtonHTMLAttributes, ReactNode } from \"react\";\n\ntype PrimaryButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {\n  children: ReactNode;\n};\n\nexport function PrimaryButton({ children, className = \"\", ...props }: PrimaryButtonProps) {\n  return (\n    <button\n      type=\"button\"\n      className={[\n        \"inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-emerald-900/20 transition-colors\",\n        \"hover:bg-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950\",\n        \"disabled:cursor-not-allowed disabled:opacity-60\",\n        className,\n      ].join(\" \")}\n      {...props}\n    >\n      {children}\n    </button>\n  );\n}\n"],"names":["PrimaryButton","children","className","props","type","join"],"mappings":"4BAMO,SAASA,AAAc,UAAEC,CAAQ,WAAEC,EAAY,EAAE,CAAE,GAAGC,EAA2B,EACtF,MACE,CAAA,EAAA,EAAA,GAAA,EAAC,SAAA,CACCC,KAAK,SACLF,wYAIEA,GAJS,IAKV,CAACG,IAAI,CAAC,AACN,GAAGF,CAAK,UAERF,GAGP"}},
+    {"offset": {"line": 0, "column": 575}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}}]
+}

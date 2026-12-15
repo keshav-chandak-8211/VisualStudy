@@ -1,0 +1,47 @@
+{
+  "app": {
+    "[project]/src/app/_not-found/page": [
+      "static/media/6873f4f49904bdbd-s.p.2adce56gso3ku.woff2",
+      "static/media/7c42b85337e0c4bb-s.p.012bmydply3go.woff2"
+    ],
+    "[project]/src/app/chapters/[id]/diagram/page": [
+      "static/media/6873f4f49904bdbd-s.p.2adce56gso3ku.woff2",
+      "static/media/7c42b85337e0c4bb-s.p.012bmydply3go.woff2"
+    ],
+    "[project]/src/app/chapters/[id]/page": [
+      "static/media/6873f4f49904bdbd-s.p.2adce56gso3ku.woff2",
+      "static/media/7c42b85337e0c4bb-s.p.012bmydply3go.woff2"
+    ],
+    "[project]/src/app/chapters/overview/page": [
+      "static/media/6873f4f49904bdbd-s.p.2adce56gso3ku.woff2",
+      "static/media/7c42b85337e0c4bb-s.p.012bmydply3go.woff2"
+    ],
+    "[project]/src/app/chapters/page": [
+      "static/media/6873f4f49904bdbd-s.p.2adce56gso3ku.woff2",
+      "static/media/7c42b85337e0c4bb-s.p.012bmydply3go.woff2"
+    ],
+    "[project]/src/app/forgotten/page": [
+      "static/media/6873f4f49904bdbd-s.p.2adce56gso3ku.woff2",
+      "static/media/7c42b85337e0c4bb-s.p.012bmydply3go.woff2"
+    ],
+    "[project]/src/app/page": [
+      "static/media/6873f4f49904bdbd-s.p.2adce56gso3ku.woff2",
+      "static/media/7c42b85337e0c4bb-s.p.012bmydply3go.woff2"
+    ],
+    "[project]/src/app/recall/page": [
+      "static/media/6873f4f49904bdbd-s.p.2adce56gso3ku.woff2",
+      "static/media/7c42b85337e0c4bb-s.p.012bmydply3go.woff2"
+    ],
+    "[project]/src/app/settings/page": [
+      "static/media/6873f4f49904bdbd-s.p.2adce56gso3ku.woff2",
+      "static/media/7c42b85337e0c4bb-s.p.012bmydply3go.woff2"
+    ],
+    "[project]/src/app/visual/page": [
+      "static/media/6873f4f49904bdbd-s.p.2adce56gso3ku.woff2",
+      "static/media/7c42b85337e0c4bb-s.p.012bmydply3go.woff2"
+    ]
+  },
+  "appUsingSizeAdjust": true,
+  "pages": {},
+  "pagesUsingSizeAdjust": false
+}

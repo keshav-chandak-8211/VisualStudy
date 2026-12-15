@@ -1,0 +1,33 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/recall/layout,_N_T_/recall/page,_N_T_/recall"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/recall/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 64,
+    "slots": {
+      "children": {
+        "hints": 96,
+        "slots": {
+          "children": {
+            "hints": 160,
+            "slots": null
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/1ff75c4805cda17f2b9bd0b2d98736d987b64d9055f5eb5533c2e8428f53d37d/$/recall",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/recall/page"
+    },
+    "isFallback": false
+  }
+}

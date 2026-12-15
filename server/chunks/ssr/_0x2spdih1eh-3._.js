@@ -1,0 +1,3 @@
+module.exports=[8350,a=>{"use strict";var b=a.i(87924);a.s(["f",0,function({children:a,className:c="",...d}){return(0,b.jsx)("button",{type:"button",className:["inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-emerald-900/20 transition-colors hover:bg-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 disabled:cursor-not-allowed disabled:opacity-60",c].join(" "),...d,children:a})}])},5835,a=>{a.v(b=>Promise.all(["server/chunks/ssr/node_modules_pdfjs-dist_legacy_build_pdf_mjs_0c_28yr2e5w48._.js"].map(b=>a.l(b))).then(()=>b(68574)))}];
+
+//# sourceMappingURL=_0x2spdih1eh-3._.js.map

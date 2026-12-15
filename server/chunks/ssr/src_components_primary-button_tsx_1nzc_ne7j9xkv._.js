@@ -1,0 +1,3 @@
+module.exports=[8350,a=>{"use strict";var b=a.i(87924);a.s(["f",0,function({children:a,className:c="",...d}){return(0,b.jsx)("button",{type:"button",className:["inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-emerald-900/20 transition-colors hover:bg-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 disabled:cursor-not-allowed disabled:opacity-60",c].join(" "),...d,children:a})}])}];
+
+//# sourceMappingURL=src_components_primary-button_tsx_1nzc_ne7j9xkv._.js.map

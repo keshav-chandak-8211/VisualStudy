@@ -1,0 +1,15 @@
+{
+  "/_global-error/page": "/_global-error",
+  "/_not-found/page": "/_not-found",
+  "/api/analyze/route": "/api/analyze",
+  "/chapters/[id]/diagram/page": "/chapters/[id]/diagram",
+  "/chapters/[id]/page": "/chapters/[id]",
+  "/chapters/overview/page": "/chapters/overview",
+  "/chapters/page": "/chapters",
+  "/favicon.ico/route": "/favicon.ico",
+  "/forgotten/page": "/forgotten",
+  "/page": "/",
+  "/recall/page": "/recall",
+  "/settings/page": "/settings",
+  "/visual/page": "/visual"
+}

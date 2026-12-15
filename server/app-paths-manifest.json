@@ -1,0 +1,15 @@
+{
+  "/_global-error/page": "app/_global-error/page.js",
+  "/_not-found/page": "app/_not-found/page.js",
+  "/api/analyze/route": "app/api/analyze/route.js",
+  "/chapters/[id]/diagram/page": "app/chapters/[id]/diagram/page.js",
+  "/chapters/[id]/page": "app/chapters/[id]/page.js",
+  "/chapters/overview/page": "app/chapters/overview/page.js",
+  "/chapters/page": "app/chapters/page.js",
+  "/favicon.ico/route": "app/favicon.ico/route.js",
+  "/forgotten/page": "app/forgotten/page.js",
+  "/page": "app/page.js",
+  "/recall/page": "app/recall/page.js",
+  "/settings/page": "app/settings/page.js",
+  "/visual/page": "app/visual/page.js"
+}

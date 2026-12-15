@@ -1,0 +1,15 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 0, "column": 39}, "map": {"version":3,"sources":["../../../../src/app/favicon.ico.mjs%20%28structured%20image%20object%29"],"sourcesContent":["import src from \"IMAGE\";\nexport default { src, width: 48, height: 48 }\n"],"names":["src","width","height"],"mappings":"MACe,CAAEA,IADjB,AACiBA,EADjB,CAAA,CAAA,OACiBA,OAAG,CAAEC,MAAO,GAAIC,OAAQ,EAAG"}},
+    {"offset": {"line": 0, "column": 110}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}},
+    {"offset": {"line": 0, "column": 134}, "map": {"version":3,"sources":["../../../../src/app/recall/page.tsx"],"sourcesContent":["export default function RecallPage() {\n  return (\n    <div className=\"space-y-6\">\n      <div>\n        <p className=\"text-sm font-medium text-emerald-800\">Recall Practice</p>\n        <h1 className=\"mt-2 font-serif text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl\">\n          Practice for reconstruction\n        </h1>\n        <p className=\"mt-3 max-w-2xl text-sm leading-relaxed text-slate-700 sm:text-base\">\n          Recall practice will help you rebuild diagrams and key relationships from memory, using the same visual structure\n          you studied.\n        </p>\n      </div>\n\n      <div className=\"rounded-2xl border border-slate-600 bg-slate-950 p-6\">\n        <p className=\"text-sm font-medium text-slate-200 mb-2\">Status</p>\n        <p className=\"text-sm text-slate-400\">\n          Recall practice is available for chapters you&apos;ve imported and analyzed. Select a chapter below to begin practicing.\n        </p>\n        <div className=\"mt-4\">\n          <p className=\"text-xs text-slate-500\">Import a chapter PDF using the Visual page to get started.</p>\n        </div>\n      </div>\n    </div>\n  );\n}\n"],"names":["RecallPage","className"],"mappings":"iCAAe,SAASA,EACtB,MACE,CAAA,EAAA,EAAA,IAAA,EAAC,MAAA,CAAIC,UAAU,sBACb,CAAA,EAAA,EAAA,IAAA,EAAC,MAAA,WACC,CAAA,EAAA,EAAA,GAAA,EAAC,IAAA,CAAEA,UAAU,gDAAuC,oBACpD,CAAA,EAAA,EAAA,GAAA,EAAC,KAAA,CAAGA,UAAU,4FAAmF,gCAGjG,CAAA,EAAA,EAAA,GAAA,EAAC,IAAA,CAAEA,UAAU,8EAAqE,sIAMpF,CAAA,EAAA,EAAA,IAAA,EAAC,MAAA,CAAIA,UAAU,iEACb,CAAA,EAAA,EAAA,GAAA,EAAC,IAAA,CAAEA,UAAU,mDAA0C,WACvD,CAAA,EAAA,EAAA,GAAA,EAAC,IAAA,CAAEA,UAAU,kCAAyB,wHAGtC,CAAA,EAAA,EAAA,GAAA,EAAC,MAAA,CAAIA,UAAU,gBACb,CAAA,EAAA,EAAA,GAAA,EAAC,IAAA,CAAEA,UAAU,kCAAyB,sEAKhD"}},
+    {"offset": {"line": 0, "column": 1277}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}},
+    {"offset": {"line": 0, "column": 1284}, "map": {"version":3,"sources":[],"names":[],"mappings":""}},
+    {"offset": {"line": 0, "column": 1428}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}},
+    {"offset": {"line": 0, "column": 1435}, "map": {"version":3,"sources":[],"names":[],"mappings":""}},
+    {"offset": {"line": 0, "column": 1534}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}},
+    {"offset": {"line": 0, "column": 1540}, "map": {"version":3,"sources":[],"names":[],"mappings":""}},
+    {"offset": {"line": 0, "column": 1568}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}}]
+}
