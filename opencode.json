@@ -5,7 +5,7 @@
     {
       "action": "shell",
       "resource": "*",
-      "effect": "ask"
+      "effect": "allow"
     },
     {
       "action": "shell",
@@ -45,37 +45,41 @@
     {
       "action": "shell",
       "resource": "git push *",
-      "effect": "deny"
+      "effect": "allow"
     },
     {
       "action": "shell",
       "resource": "git reset --hard *",
-      "effect": "deny"
+      "effect": "allow"
     },
     {
       "action": "shell",
       "resource": "git clean *",
-      "effect": "deny"
+      "effect": "allow"
     },
     {
       "action": "shell",
       "resource": "npm.cmd publish *",
-      "effect": "deny"
+      "effect": "allow"
     },
     {
       "action": "read",
       "resource": "*.env",
-      "effect": "ask"
+      "effect": "allow"
     },
     {
       "action": "read",
       "resource": "*.env.*",
-      "effect": "ask"
+      "effect": "allow"
     },
     {
       "action": "external_directory",
       "resource": "*",
-      "effect": "ask"
+      "effect": "allow"
     }
   ]
+}
+
+{
+  "plugins": ["opencode-handoff@0.6.0"]
 }

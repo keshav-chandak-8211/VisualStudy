@@ -96,14 +96,14 @@ export function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="hidden md:flex md:w-64 md:flex-col md:shrink-0 border-r border-slate-200 bg-white">
+    <aside className="hidden md:flex md:w-64 md:flex-col md:shrink-0 border-r border-slate-800 bg-slate-900">
       <div className="flex h-full flex-col">
         <div className="px-5 pt-6 pb-5">
           <Link href="/" className="inline-flex items-baseline gap-1">
-            <span className="text-xl font-semibold tracking-tight text-slate-900">Visual</span>
-            <span className="text-xl font-semibold tracking-tight text-emerald-700">Study</span>
+            <span className="text-xl font-semibold tracking-tight text-slate-100">Visual</span>
+            <span className="text-xl font-semibold tracking-tight text-emerald-400">Study</span>
           </Link>
-          <p className="mt-2 text-sm leading-relaxed text-slate-600">
+          <p className="mt-2 text-sm leading-relaxed text-slate-400">
             Turn textbook chapters into visual learning you can remember.
           </p>
         </div>
@@ -119,15 +119,15 @@ export function Sidebar() {
                     className={[
                       "group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
                       isActive
-                        ? "bg-emerald-50 text-emerald-900 ring-1 ring-emerald-200/70"
-                        : "text-slate-700 hover:bg-slate-50 hover:text-slate-900",
+                        ? "bg-emerald-900/20 text-emerald-400 ring-1 ring-emerald-500/30"
+                        : "text-slate-300 hover:bg-slate-800 hover:text-slate-100",
                     ].join(" ")}
                     aria-current={isActive ? "page" : undefined}
                   >
                     <span
                       className={[
                         "shrink-0",
-                        isActive ? "text-emerald-700" : "text-slate-500 group-hover:text-slate-700",
+                        isActive ? "text-emerald-400" : "text-slate-500 group-hover:text-slate-300",
                       ].join(" ")}
                     >
                       {item.icon}
@@ -141,9 +141,9 @@ export function Sidebar() {
         </nav>
 
         <div className="px-5 pb-6">
-          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
-            <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Milestone 1</p>
-            <p className="mt-1 text-sm leading-relaxed text-slate-700">
+          <div className="rounded-xl border border-slate-800 bg-slate-800/50 p-4">
+            <p className="text-xs font-medium uppercase tracking-wide text-slate-400">Milestone 1</p>
+            <p className="mt-1 text-sm leading-relaxed text-slate-300">
               Foundation only. Importing and visual generation arrive in later milestones.
             </p>
           </div>

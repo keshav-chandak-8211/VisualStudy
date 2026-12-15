@@ -65,10 +65,45 @@ export interface Analysis {
   errorMessage?: string;
 }
 
+export interface DiagramNodeData {
+  id: string;
+  label: string;
+  type: string;
+  shape: string;
+  size: string;
+  color: string;
+  sourcePage: number;
+  sourceSection?: string;
+  sourceText?: string;
+  position?: { x: number; y: number };
+}
+
+export interface DiagramEdgeData {
+  id: string;
+  source: string;
+  target: string;
+  label?: string;
+  style: string;
+  color: string;
+}
+
+export interface Diagram {
+  id: string;
+  chapterId: string;
+  title: string;
+  structure: string;
+  nodes: DiagramNodeData[];
+  edges: DiagramEdgeData[];
+  isOriginal: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 export class VisualStudyDB extends Dexie {
   chapters!: Table<Chapter, string>;
   pages!: Table<Page, number>;
   analyses!: Table<Analysis, string>;
+  diagrams!: Table<Diagram, string>;
 
   constructor() {
     super("VisualStudyDB");
@@ -84,7 +119,56 @@ export class VisualStudyDB extends Dexie {
       pages: "++id, chapterId, pageNumber",
       analyses: "id, chapterId, provider, status, createdAt",
     });
+    // Version 3 adds autosaved diagrams (user-edited and original AI-generated).
+    this.version(3).stores({
+      chapters: "id, title, subject, status, createdAt, updatedAt",
+      pages: "++id, chapterId, pageNumber",
+      analyses: "id, chapterId, provider, status, createdAt",
+      diagrams: "id, chapterId, isOriginal, updatedAt",
+    });
   }
+}
+
+export function blankDiagram(input: {
+  chapterId: string;
+  title: string;
+  structure: string;
+  nodes: DiagramNodeData[];
+  edges: DiagramEdgeData[];
+}): Diagram {
+  const now = new Date();
+  return {
+    id: crypto.randomUUID(),
+    chapterId: input.chapterId,
+    title: input.title,
+    structure: input.structure,
+    nodes: input.nodes,
+    edges: input.edges,
+    isOriginal: true,
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
+export async function saveDiagram(diagram: Diagram): Promise<Diagram> {
+  const now = new Date();
+  const stored = {
+    ...diagram,
+    updatedAt: now,
+  };
+  await db.diagrams.put(stored);
+  return stored;
+}
+
+export async function getDiagramsForChapter(
+  chapterId: string
+): Promise<Diagram[]> {
+  return db.diagrams.where("chapterId").equals(chapterId).toArray();
+}
+
+export async function getDiagram(id: string): Promise<Diagram | null> {
+  const existing = await db.diagrams.get(id);
+  return existing ?? null;
 }
 
 export const db = new VisualStudyDB();
