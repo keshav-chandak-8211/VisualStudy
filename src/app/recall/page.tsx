@@ -40,7 +40,7 @@ export default function RecallPage() {
   }, []);
 
   useEffect(() => {
-    if (!chapterId) { setFacts([]); setAttempts([]); setQuestion(null); return; }
+    if (!chapterId) return;
     let cancelled = false;
     Promise.all([
       db.analyses.where("chapterId").equals(chapterId).first(),
