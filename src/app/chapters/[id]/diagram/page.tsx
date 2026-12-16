@@ -16,6 +16,7 @@ import {
 } from "reactflow";
 import "reactflow/dist/style.css";
 import {
+  db,
   getDiagramsForChapter,
   saveDiagram,
   type Diagram,
@@ -55,7 +56,7 @@ export default function DiagramEditor({ chapterId, onRecallComplete }: DiagramEd
   const [facts, setFacts] = useState<DiagramNodeData[]>([]);
   const saving = useRef(false);
 
-  const [recallMode] = useState(false);
+  const [recallMode, setRecallMode] = useState(false);
   const [activityType, setActivityType] = useState<string | null>(null);
   const [revealedIds, setRevealedIds] = useState<Set<string>>(new Set());
   const [answer, setAnswer] = useState<string>("");
@@ -140,6 +141,19 @@ export default function DiagramEditor({ chapterId, onRecallComplete }: DiagramEd
     }
     return hidden;
   }, [recallMode, activityType, diagram?.nodes]);
+
+  const renderedNodes = useMemo(
+    () => nodes.map((node) => ({
+      ...node,
+      data: {
+        ...node.data,
+        label: recallMode && activityType && hiddenLabelIds.has(node.id) && !revealedIds.has(node.id)
+          ? "•••"
+          : node.data.label,
+      },
+    })),
+    [nodes, recallMode, activityType, hiddenLabelIds, revealedIds]
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -460,7 +474,7 @@ export default function DiagramEditor({ chapterId, onRecallComplete }: DiagramEd
 
     // Track progress
     const newQuestion = {
-      factId: node.id,
+      factId: originalFact.id,
       correct: correct as boolean | null,
       attemptedAt: new Date(),
     };
@@ -477,6 +491,17 @@ export default function DiagramEditor({ chapterId, onRecallComplete }: DiagramEd
       questions: progress?.questions?.concat(newQuestion) ?? [newQuestion],
       conceptsStruggled: newConcepts,
     };
+
+    void db.recallAttempts.add({
+      id: crypto.randomUUID(),
+      chapterId: id,
+      factId: originalFact.id,
+      factText: originalFact.label,
+      factType: originalFact.type as AIFactType,
+      pageNumber: originalFact.sourcePage,
+      correct,
+      attemptedAt: new Date(),
+    });
 
     setProgress(newProgress);
     setShowAnswer(true);
@@ -547,8 +572,8 @@ export default function DiagramEditor({ chapterId, onRecallComplete }: DiagramEd
         <div className="flex-1 overflow-y-auto p-3 space-y-2">
           {diagram.nodes.map((n) => {
             const isHidden = hiddenLabelIds.has(n.id);
-            const displayLabel = recallMode && !revealedIds.has(n.id)
-              ? "•••" // masked placeholder in recall mode
+            const displayLabel = recallMode && hiddenLabelIds.has(n.id) && !revealedIds.has(n.id)
+              ? "•••"
               : n.label;
             const nodeClass = [
               "rounded border p-2 text-sm cursor-pointer transition-colors",
@@ -652,8 +677,23 @@ export default function DiagramEditor({ chapterId, onRecallComplete }: DiagramEd
 
       {/* Centre: canvas */}
       <main className="flex-1 relative min-w-0 bg-slate-950">
+        <div className="absolute left-4 top-4 z-10">
+          <button
+            type="button"
+            onClick={() => {
+              setRecallMode((active) => !active);
+              setActivityType(recallMode ? null : "term-recall");
+              setRevealedIds(new Set());
+              setShowAnswer(false);
+              setAnswer("");
+            }}
+            className="rounded-xl border border-emerald-600 bg-slate-900/95 px-3 py-2 text-xs font-semibold text-emerald-300 shadow-lg hover:bg-slate-800"
+          >
+            {recallMode ? "Exit recall" : "Start recall"}
+          </button>
+        </div>
         <ReactFlow
-          nodes={nodes}
+          nodes={renderedNodes}
           edges={edges}
           onNodesChange={onNodesChange}
           onEdgesChange={onEdgesChange}
